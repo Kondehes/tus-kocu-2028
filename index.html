@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TUS 2028 Ajanda & AI Koç</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1220">
+<style>
+:root{--bg:#0b1220;--card:#131d31;--card2:#192640;--line:#243554;--txt:#eef4ff;--mut:#8fa5c9;--pri:#38bdf8;--gold:#f59e0b;--ok:#22c55e;--red:#ef4444;--pur:#a78bfa}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--txt);padding-bottom:84px;min-height:100vh}
+.top{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.brand h1{font-size:16px;color:var(--pri);letter-spacing:.3px}
+.brand p{font-size:11px;color:var(--mut)}
+.pill{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:#1e293b;border:1px solid var(--line);color:var(--gold);cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;color:var(--pri);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat .v{font-size:20px;font-weight:800;color:var(--txt)}
+.stat .l{font-size:11px;color:var(--mut);margin-top:2px}
+.banner{border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid var(--line)}
+.b-tus{background:linear-gradient(135deg,#0f2942,#12223d);border-color:#1e4d7b}
+.b-staj{background:linear-gradient(135deg,#3b1518,#2a1426);border-color:#ef4444}
+.b-tatil{background:linear-gradient(135deg,#123325,#112633);border-color:#22c55e}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px}
+.bg-ok{background:rgba(34,197,94,.16);color:#4ade80}
+.bg-red{background:rgba(239,68,68,.18);color:#f87171}
+.bg-gold{background:rgba(245,158,11,.18);color:#fbbf24}
+.bg-pri{background:rgba(56,189,248,.16);color:#38bdf8}
+.btn{border:none;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700;cursor:pointer;color:#fff;background:var(--pri);transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn-sm{padding:6px 10px;font-size:11px;border-radius:8px}
+.btn-gold{background:var(--gold);color:#0b1220}
+.btn-ok{background:var(--ok);color:#052e16}
+.btn-red{background:var(--red)}
+.btn-mut{background:#23324d;color:var(--txt)}
+.row{display:flex;gap:8px;align-items:center}
+.row-wrap{display:flex;gap:6px;flex-wrap:wrap}
+input,select,textarea{width:100%;background:#0e1729;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font-size:13px;outline:none}
+textarea{min-height:80px;resize:vertical}
+.item{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item.done{opacity:.65}
+.prog{height:8px;background:#0e1729;border-radius:999px;overflow:hidden;margin-top:6px}
+.prog>div{height:100%;background:linear-gradient(90deg,var(--pri),var(--ok))}
+.tab{display:none}.tab.active{display:block}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#0d1628;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 2px 10px}
+.nav button{background:none;border:none;color:var(--mut);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px}
+.nav button span{font-size:18px}
+.nav button.active{color:var(--pri);font-weight:700}
+.ai-out{background:#0e1729;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.55}
+.ai-out h3{color:var(--gold);font-size:14px;margin:10px 0 6px}
+.ai-out ul{padding-left:18px;margin-bottom:8px}
+.ai-out li{margin-bottom:4px}
+.timer-big{font-size:42px;font-weight:800;text-align:center;letter-spacing:2px;color:var(--pri);margin:10px 0}
+.small{font-size:11px;color:var(--mut)}
+.chart-bar{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:14px;overflow-x:auto}
+.cbar{flex:1;min-width:44px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cbar .col{width:100%;max-width:34px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--pri),#1d4ed8)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <h1>🩺 TUS 2028 AJANDA & KOÇ</h1>
+    <p id="topSub">Dönem 5 • 4. Grup Akıllı Takip</p>
+  </div>
+  <div class="pill" id="tusPill" onclick="tusHedefDegis()">2028 TUS</div>
+</div>
+
+<div class="wrap">
+  <!-- TAB 1: BUGUN -->
+  <div id="tab-bugun" class="tab active">
+    <div id="modBanner" class="banner b-tus"></div>
+
+    <div class="grid3" style="margin-bottom:12px">
+      <div class="stat"><div class="v" id="stTusGun">-</div><div class="l" id="stTusLbl">2028 TUS</div></div>
+      <div class="stat"><div class="v" id="stBugunDk">0 dk</div><div class="l">Bugün Süre</div></div>
+      <div class="stat"><div class="v" id="stBugunSoru">0</div><div class="l">Bugün Soru</div></div>
+    </div>
+
+    <div class="card">
+      <h2>🎯 Günlük Çalışma Kapasitesi</h2>
+      <div class="grid3">
+        <button class="btn btn-mut btn-sm" id="kap-hafif" onclick="kapasiteSec('hafif')">🌙 Hafif (2s)</button>
+        <button class="btn btn-mut btn-sm" id="kap-normal" onclick="kapasiteSec('normal')">⚡ Normal (4s)</button>
+        <button class="btn btn-mut btn-sm" id="kap-kamp" onclick="kapasiteSec('kamp')">🔥 Kamp (7s)</button>
+      </div>
+      <p class="small" id="kapNot" style="margin-top:8px"></p>
+    </div>
+
+    <div class="card">
+      <h2>🔁 Bugün Tekrar Zamanı Gelenler <span class="badge bg-gold" id="tekrarSayi">0</span></h2>
+      <div id="tekrarListesi"></div>
+    </div>
+
+    <div class="card">
+      <h2>✅ Bugünün Görevleri</h2>
+      <div class="row" style="margin-bottom:10px">
+        <input id="gorevInp" placeholder="Örn: Fizyoloji solunum + 40 TTS sorusu">
+        <button class="btn btn-ok" onclick="gorevEkle()">Ekle</button>
+      </div>
+      <div id="gorevListesi"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: STAJLAR -->
+  <div id="tab-staj" class="tab">
+    <div class="card">
+      <h2>🏥 4. Grup Dönem 5 Staj Çizelgesi
+        <span class="row">
+          <button class="btn btn-mut btn-sm" onclick="stajKaydir(-7)">-1 Hf</button>
+          <button class="btn btn-mut btn-sm" onclick="stajKaydir(7)">+1 Hf</button>
+        </span>
+      </h2>
+      <p class="small" style="margin-bottom:10px">Kural: 3 haftalık staja son <b>5 gün</b>, 2 haftalık staja son <b>3 gün</b>, 1 haftalık staja son <b>1 gün</b> staj sınavı çalışılır; kalan günlerde tam TUS 2028 temposu.</p>
+      <div id="stajListesi"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: 11 DERS -->
+  <div id="tab-ders" class="tab">
+    <div class="card">
+      <h2>📚 TUS 11 Ders Genel İlerleme <span class="badge bg-pri" id="genelYuzde">%0</span></h2>
+      <div class="prog"><div id="genelBar" style="width:0%"></div></div>
+      <div style="margin-top:10px">
+        <select id="dersSec" onchange="dersKonulariCiz()"></select>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="seciliDersBaslik">Konular</h2>
+      <p class="small" style="margin-bottom:10px">"Çalıştım" dediğinde sistem otomatik <b>1., 7., 21. ve 45. gün</b> tekrarlarını takvimine işler.</p>
+      <div id="konuListesi"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: KRONOMETRE & NETLER -->
+  <div id="tab-kron" class="tab">
+    <div class="card">
+      <h2>⏱️ Odak Kronometresi</h2>
+      <div class="row" style="margin-bottom:8px">
+        <select id="kronDers"></select>
+        <select id="kronMod" onchange="kronModAyarla()">
+          <option value="50">Pomodoro 50 dk</option>
+          <option value="25">Pomodoro 25 dk</option>
+          <option value="0">Serbest Sayaç</option>
+        </select>
+      </div>
+      <div class="timer-big" id="kronEkran">50:00</div>
+      <div class="grid3">
+        <button class="btn btn-ok" onclick="kronBaslat()">▶ Başlat</button>
+        <button class="btn btn-gold" onclick="kronDurdur()">⏸ Duraklat</button>
+        <button class="btn btn-pri" onclick="kronKaydet()">💾 Kaydet</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <input id="soruSayiInp" type="number" placeholder="Çözülen soru sayısı ekle (örn: 40)">
+        <button class="btn btn-ok" onclick="soruEkle()">+ Soru</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📈 TUS Deneme Net Takibi</h2>
+      <div class="grid2" style="margin-bottom:8px">
+        <input id="denAd" placeholder="Deneme adı (örn: TUSEM-1)">
+        <input id="denTarih" type="date">
+      </div>
+      <div class="grid2" style="margin-bottom:8px">
+        <input id="denTemel" type="number" step="0.25" placeholder="Temel Net (120)">
+        <input id="denKlinik" type="number" step="0.25" placeholder="Klinik Net (120)">
+      </div>
+      <button class="btn btn-gold" style="width:100%" onclick="denemeEkle()">➕ Deneme Kaydet</button>
+      <div id="denemeGrafik" class="chart-bar"></div>
+      <div id="denemeListe" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: AI KOC & YEDEK -->
+  <div id="tab-koc" class="tab">
+    <div class="card">
+      <h2>🧠 Groq Kişisel TUS 2028 Koçu</h2>
+      <div class="row-wrap" style="margin-bottom:8px">
+        <button class="btn btn-gold btn-sm" onclick="kocSor('Bugünkü staj durumuma ve kapasiteme göre saatlik net bir çalışma planı yap.')">📅 Bugünü Planla</button>
+        <button class="btn btn-pri btn-sm" onclick="kocSor('Önümüzdeki 2 haftalık staj ve 2028 TUS dengemi nasıl kurmalıyım?')">⚖️ Staj + TUS Dengesi</button>
+        <button class="btn btn-mut btn-sm" onclick="kocSor('İlerlememe bakarak şu an en yüksek puan getirecek sıradaki ders ve strateji ne olmalı?')">🚀 Sıradaki Hamle</button>
+      </div>
+      <textarea id="kocInp" placeholder="Örn: Bugün çok yoruldum, sadece 2 saatim var; hangi konuyu ve kaç soruyu bitireyim?"></textarea>
+      <button class="btn btn-ok" style="width:100%;margin-top:8px" onclick="kocSor()">🧠 Koça Danış</button>
+      <div id="kocCikti" class="ai-out" style="display:none"></div>
+    </div>
+
+    <div class="card">
+      <h2>☁️ Telefon ↔ Tablet Bulut Senkronizasyonu</h2>
+      <p class="small" style="margin-bottom:8px">Anahtarlar yalnızca tarayıcında saklanır. Bir cihazda yedekleyip diğerinde tek tuşla çekebilirsin.</p>
+      <input id="groqKeyInp" type="password" placeholder="Groq API Key (gsk_...)" style="margin-bottom:8px">
+      <input id="ghTokInp" type="password" placeholder="GitHub Token (ghp_...)" style="margin-bottom:8px">
+      <button class="btn btn-mut" style="width:100%;margin-bottom:8px" onclick="anahtarKaydet()">🔑 Anahtarları Kaydet</button>
+      <div class="grid2">
+        <button class="btn btn-pri" onclick="bulutYedekle()">☁️ Buluta Yedekle</button>
+        <button class="btn btn-gold" onclick="bulutCek()">📥 Buluttan Çek</button>
+      </div>
+      <p class="small" id="syncDurum" style="margin-top:8px"></p>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="tabAc('bugun',this)"><span>📅</span>Bugün</button>
+  <button onclick="tabAc('staj',this)"><span>🏥</span>Stajlar</button>
+  <button onclick="tabAc('ders',this)"><span>📚</span>11 Ders</button>
+  <button onclick="tabAc('kron',this)"><span>⏱️</span>Sayaç</button>
+  <button onclick="tabAc('koc',this)"><span>🧠</span>Koç</button>
+</div>
+
+<script>
+const GH_USER = "Kondehes", GH_REPO = "tus-kocu-2028";
+const TEKRAR_GUNLERI = [1, 7, 21, 45];
+
+// 4. Grup Donem 5 Staj Rotasyonu (2026-2027 baslangic bazli, +7/-7 gun kaydirilabilir)
+const STAJ_SABLON = [
+  {ad:"Üroloji", hf:3, calis:5, bas:"2026-08-31", bit:"2026-09-18"},
+  {ad:"Deri ve Zührevi Hastalıklar", hf:3, calis:5, bas:"2026-09-21", bit:"2026-10-09"},
+  {ad:"Kulak, Burun, Boğaz (KBB)", hf:3, calis:5, bas:"2026-10-12", bit:"2026-10-30"},
+  {ad:"Nöroloji", hf:3, calis:5, bas:"2026-11-02", bit:"2026-11-20"},
+  {ad:"Ruh Sağlığı ve Hastalıkları (Psikiyatri)", hf:3, calis:5, bas:"2026-11-23", bit:"2026-12-11"},
+  {ad:"Göğüs Cerrahisi", hf:1, calis:1, bas:"2026-12-14", bit:"2026-12-18"},
+  {ad:"Göz Hastalıkları", hf:2, calis:3, bas:"2026-12-21", bit:"2027-01-01"},
+  {ad:"Beyin ve Sinir Cerrahisi", hf:1, calis:1, bas:"2027-01-04", bit:"2027-01-08"},
+  {ad:"Fiziksel Tıp ve Rehabilitasyon (FTR)", hf:2, calis:3, bas:"2027-01-11", bit:"2027-01-22"},
+  {ad:"Yarıyıl Tatili (Tam TUS Kampı)", hf:1, calis:0, bas:"2027-01-25", bit:"2027-01-29", tatil:true},
+  {ad:"Ortopedi ve Travmatoloji", hf:3, calis:5, bas:"2027-02-01", bit:"2027-02-19"},
+  {ad:"Acil Tıp", hf:3, calis:5, bas:"2027-02-22", bit:"2027-03-12"},
+  {ad:"Anesteziyoloji ve Reanimasyon", hf:2, calis:3, bas:"2027-03-15", bit:"2027-03-26"},
+  {ad:"Seçmeli Staj", hf:1, calis:1, bas:"2027-03-29", bit:"2027-04-02"},
+  {ad:"Plastik, Rekonstrüktif ve Estetik Cerrahi", hf:1, calis:1, bas:"2027-04-05", bit:"2027-04-09"},
+  {ad:"Çocuk Cerrahisi", hf:1, calis:1, bas:"2027-04-12", bit:"2027-04-16"},
+  {ad:"Çocuk ve Ergen Ruh Sağlığı", hf:1, calis:1, bas:"2027-04-19", bit:"2027-04-23"},
+  {ad:"Enfeksiyon Hastalıkları", hf:3, calis:5, bas:"2027-04-26", bit:"2027-05-14"}
+];
+
+const MUFREDAT = {
+  "Fizyoloji & Histoloji": ["Hücre ve Membran Taşınması","Sinir ve Kas Fizyolojisi","Kalp ve Dolaşım Fizyolojisi","Solunum Fizyolojisi","Böbrek ve Asit-Baz","GİS Fizyolojisi","Endokrin ve Üreme","Kan ve Hemostaz","Özel Duyular & MSS","Temel Histoloji & Embriyoloji"],
+  "Patoloji": ["Hücre Hasarı ve Adaptasyon","İnflamasyon ve Onarım","Hemodinamik Bozukluklar","İmmünopatoloji","Neoplazi","KVS ve Solunum Patolojisi","GİS ve Karaciğer Patolojisi","Böbrek ve Ürogenital Patoloji","Endokrin ve Meme Patolojisi","MSS ve Hematopatoloji"],
+  "Farmakoloji": ["Genel Farmakoloji","Otonom Sinir Sistemi","KVS İlaçları","MSS İlaçları","Otakoidler ve NSAİİ","Kemoterapötikler / Antibiyotikler","Endokrin Farmakolojisi","GİS ve Solunum İlaçları","Antineoplastikler ve Toksikoloji"],
+  "Biyokimya": ["Amino Asitler ve Proteinler","Enzimler","Karbonhidrat Metabolizması","Lipid Metabolizması","Nükleik Asitler ve Moleküler","Vitaminler ve Mineraller","Hormon Biyokimyası","Kan ve Doku Biyokimyası"],
+  "Mikrobiyoloji": ["Genel Bakteriyoloji","Gram Pozitif Bakteriler","Gram Negatif Bakteriler","Mikobakteri ve Spiroketler","Viroloji","Mikoloji","Parazitoloji","Temel İmmünoloji"],
+  "Anatomi": ["Kemikler ve Eklemler","Kaslar (Üst/Alt Ekstremite)","Dolaşım Sistemi","Solunum ve Sindirim","Ürogenital Sistem","Merkezi Sinir Sistemi","Kranyal Sinirler ve Otonom","Topografik / Fossa & Üçgenler"],
+  "Dahiliye": ["Kardiyoloji","Göğüs Hastalıkları","Gastroenteroloji","Endokrinoloji","Nefroloji","Hematoloji","Onkoloji","Romatoloji","Enfeksiyon ve Yoğun Bakım"],
+  "Pediatri": ["Yenidoğan","Büyüme Gelişme ve Beslenme","Aşılar ve Çocuk Enfeksiyon","Pediatrik Kardiyoloji","Pediatrik Nefroloji & Romatoloji","Pediatrik Hematoloji-Onkoloji","Pediatrik Endokrin & Metabolizma","Pediatrik Nöroloji & GİS"],
+  "Genel Cerrahi": ["Sıvı-Elektrolit ve Şok","Yara İyileşmesi ve Travma","Meme ve Endokrin Cerrahi","Özofagus, Mide ve İnce Bağırsak","Kolon, Rektum ve Anorektal","Karaciğer, Safra ve Pankreas","Fıtıklar ve Akut Batın"],
+  "Kadın Doğum": ["Obstetrik Fizyoloji ve Takip","Yüksek Riskli Gebelikler","Doğum ve Postpartum","Jinekolojik Enfeksiyonlar","Ürojinekoloji ve Endometriozis","Üreme Endokrinolojisi ve İnfertilite","Jinekolojik Onkoloji"],
+  "Küçük Stajlar": ["Nöroloji","Psikiyatri","Dermatoloji","KBB","Göz Hastalıkları","Ortopedi ve FTR","Üroloji","Acil Tıp ve Anestezi","Halk Sağlığı ve Biyoistatistik"]
+};
+
+const todayStr = () => {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+};
+const addDays = (iso, n) => {
+  const d = new Date(iso + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+};
+const diffDays = (a, b) => Math.round((new Date(b+"T00:00:00") - new Date(a+"T00:00:00")) / 86400000);
+const fmtTr = (iso) => { const [y,m,d] = iso.split("-"); return `${d}.${m}.${y}`; };
+
+let state = JSON.parse(localStorage.getItem("tus_kocu_state") || "null") || {
+  tusHedef: "2028-08-20",
+  tusEtiket: "2028-2 TUS (Ağustos)",
+  kapasite: "normal",
+  stajOffset: 0,
+  gorevler: {},
+  loglar: {},
+  konular: {},
+  denemeler: []
+};
+const save = () => localStorage.setItem("tus_kocu_state", JSON.stringify(state));
+
+function getStajlar() {
+  const off = state.stajOffset || 0;
+  return STAJ_SABLON.map(s => ({
+    ...s,
+    bas: addDays(s.bas, off),
+    bit: addDays(s.bit, off)
+  }));
+}
+
+function getStajDurumu() {
+  const bugun = todayStr();
+  const list = getStajlar();
+  const aktif = list.find(s => bugun >= s.bas && bugun <= s.bit);
+  if (aktif) {
+    const kalan = diffDays(bugun, aktif.bit);
+    if (aktif.tatil) return { mod: "TATİL / TUS KAMPI", sinif: "b-tatil", staj: aktif, kalan, sinavModu: false, baslaGun: null };
+    const sinavModu = kalan < aktif.calis;
+    const baslaGun = kalan - aktif.calis + 1;
+    return { mod: sinavModu ? "STAJ SINAV MODU" : "TAM TUS 2028 MODU", sinif: sinavModu ? "b-staj" : "b-tus", staj: aktif, kalan, sinavModu, baslaGun };
+  }
+  const sonraki = list.find(s => s.bas > bugun);
+  if (sonraki) return { mod: "STAJ ARASI / TAM TUS", sinif: "b-tus", staj: sonraki, kalan: diffDays(bugun, sonraki.bas), sinavModu: false, arasi: true };
+  return { mod: "DÖNEM 6 / TAM TUS 2028", sinif: "b-tatil", staj: null, kalan: 0, sinavModu: false };
+}
+
+function tabAc(ad, btn) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("tab-" + ad).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderAll();
+}
+
+function tusHedefDegis() {
+  if (state.tusHedef === "2028-08-20") {
+    state.tusHedef = "2028-03-19";
+    state.tusEtiket = "2028-1 TUS (Mart)";
+  } else {
+    state.tusHedef = "2028-08-20";
+    state.tusEtiket = "2028-2 TUS (Ağustos)";
+  }
+  save(); renderAll();
+}
+
+function kapasiteSec(k) {
+  state.kapasite = k; save(); renderAll();
+}
+
+function stajKaydir(gun) {
+  state.stajOffset = (state.stajOffset || 0) + gun;
+  save(); renderAll();
+}
+
+function gorevEkle() {
+  const inp = document.getElementById("gorevInp");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const t = todayStr();
+  state.gorevler[t] = state.gorevler[t] || [];
+  state.gorevler[t].push({ id: Date.now(), txt, done: false });
+  inp.value = "";
+  save(); renderAll();
+}
+
+function gorevToggle(id) {
+  const t = todayStr();
+  const g = (state.gorevler[t] || []).find(x => x.id === id);
+  if (g) g.done = !g.done;
+  save(); renderAll();
+}
+
+function gorevSil(id) {
+  const t = todayStr();
+  state.gorevler[t] = (state.gorevler[t] || []).filter(x => x.id !== id);
+  save(); renderAll();
+}
+
+function konuCalistim(key) {
+  const cur = state.konular[key] || { tekrar: 0, tts: false, son: null, sonraki: null };
+  cur.tekrar += 1;
+  cur.son = todayStr();
+  const idx = Math.min(cur.tekrar - 1, TEKRAR_GUNLERI.length - 1);
+  cur.sonraki = addDays(todayStr(), TEKRAR_GUNLERI[idx]);
+  state.konular[key] = cur;
+  save(); renderAll();
+}
+
+function konuTtsToggle(key) {
+  const cur = state.konular[key] || { tekrar: 0, tts: false, son: null, sonraki: null };
+  cur.tts = !cur.tts;
+  state.konular[key] = cur;
+  save(); renderAll();
+}
+
+function bugunTekrarlari() {
+  const bugun = todayStr();
+  const res = [];
+  for (const [k, v] of Object.entries(state.konular)) {
+    if (v.sonraki && v.sonraki <= bugun) res.push({ key: k, ...v });
+  }
+  return res;
+}
+
+function renderAll() {
+  const bugun = todayStr();
+  const tusKalan = Math.max(0, diffDays(bugun, state.tusHedef));
+  document.getElementById("tusPill").innerText = state.tusEtiket;
+  document.getElementById("stTusGun").innerText = tusKalan + "g";
+  document.getElementById("stTusLbl").innerText = state.tusEtiket.split(" ")[0] + " Kalan";
+
+  const log = state.loglar[bugun] || { dk: 0, soru: 0 };
+  document.getElementById("stBugunDk").innerText = log.dk + " dk";
+  document.getElementById("stBugunSoru").innerText = log.soru;
+
+  // Mod banner
+  const sd = getStajDurumu();
+  const b = document.getElementById("modBanner");
+  b.className = "banner " + sd.sinif;
+  if (sd.staj && !sd.arasi) {
+    const detay = sd.staj.tatil
+      ? `Yarıyıl tatilindesin (${sd.kalan + 1} gün kaldı). Tam gaz TUS tekrarı + deneme zamanı!`
+      : sd.sinavModu
+        ? `🔥 <b>${sd.staj.ad}</b> sınavına <b>${sd.kalan} gün</b> kaldı (Son ${sd.staj.calis} gün kuralı aktif). Bugün öncelik: staj çıkmışları + slaytlar!`
+        : `🚀 Aktif staj: <b>${sd.staj.ad}</b> (${sd.staj.hf} hf). Staj sınavına çalışmaya <b>${sd.baslaGun} gün</b> var — bugün %100 TUS 2028 odaklısın!`;
+    b.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>${sd.mod}</b><span class="badge ${sd.sinavModu?'bg-red':'bg-pri'}">${fmtTr(sd.staj.bas)} - ${fmtTr(sd.staj.bit)}</span></div><div style="font-size:12.5px;line-height:1.45">${detay}</div>`;
+  } else {
+    b.innerHTML = `<b>${sd.mod}</b><div style="font-size:12.5px;margin-top:4px">${sd.staj ? `Sıradaki staj: ${sd.staj.ad} (${sd.kalan} gün sonra).` : "Stajlar tamamlandı, tam gaz 2028 TUS!"}</div>`;
+  }
+
+  // Kapasite
+  ["hafif","normal","kamp"].forEach(k => {
+    const el = document.getElementById("kap-" + k);
+    el.className = "btn btn-sm " + (state.kapasite === k ? "btn-gold" : "btn-mut");
+  });
+  const kapMetin = {
+    hafif: "Hedef: 2 saat net odak + 40 soru + günü gelen tekrarlar.",
+    normal: "Hedef: 4 saat net odak + 80 soru + 1 yeni konu + tekrarlar.",
+    kamp: "Hedef: 7 saat net odak + 150 soru + 2 konu + tam tekrar."
+  };
+  document.getElementById("kapNot").innerText = kapMetin[state.kapasite];
+
+  // Bugunun tekrarlari
+  const tek = bugunTekrarlari();
+  document.getElementById("tekrarSayi").innerText = tek.length;
+  document.getElementById("tekrarListesi").innerHTML = tek.length
+    ? tek.map(x => `<div class="item"><div><div style="font-size:13px;font-weight:700">${x.key}</div><div class="small">${x.tekrar}. tekrar yapıldı • Planlanan: ${fmtTr(x.sonraki)}</div></div><button class="btn btn-ok btn-sm" onclick="konuCalistim('${x.key.replace(/'/g,"\\'")}')">✓ Tekrarla</button></div>`).join("")
+    : `<p class="small">Bugün bekleyen tekrarın yok. 11 Ders sekmesinden yeni konu işaretleyebilirsin!</p>`;
+
+  // Bugunun gorevleri
+  const gl = state.gorevler[bugun] || [];
+  document.getElementById("gorevListesi").innerHTML = gl.length
+    ? gl.map(g => `<div class="item ${g.done?'done':''}"><div style="cursor:pointer;flex:1" onclick="gorevToggle(${g.id})">${g.done?'✅':'⬜'} ${g.txt}</div><button class="btn btn-red btn-sm" onclick="gorevSil(${g.id})">✕</button></div>`).join("")
+    : `<p class="small">Bugün için henüz görev eklemedin.</p>`;
+
+  // Stajlar
+  const stajlar = getStajlar();
+  document.getElementById("stajListesi").innerHTML = stajlar.map(s => {
+    const bitti = bugun > s.bit;
+    const aktif = bugun >= s.bas && bugun <= s.bit;
+    const rozet = bitti ? `<span class="badge bg-ok">Bitti</span>` : aktif ? `<span class="badge bg-gold">Aktif</span>` : `<span class="badge bg-pri">Gelecek</span>`;
+    return `<div class="item ${bitti?'done':''}"><div><div style="font-size:13px;font-weight:700">${s.ad}</div><div class="small">${fmtTr(s.bas)} – ${fmtTr(s.bit)} • ${s.hf} hf • ${s.tatil?'Tatil':'Sınava son '+s.calis+' gün'}</div></div>${rozet}</div>`;
+  }).join("");
+
+  // 11 Ders genel ilerleme
+  let topK = 0, bitK = 0;
+  for (const [d, ks] of Object.entries(MUFREDAT)) {
+    ks.forEach(k => { topK++; if ((state.konular[d + " / " + k]?.tekrar || 0) > 0) bitK++; });
+  }
+  const y = Math.round((bitK / Math.max(1, topK)) * 100);
+  document.getElementById("genelYuzde").innerText = `%${y} (${bitK}/${topK})`;
+  document.getElementById("genelBar").style.width = y + "%";
+  dersKonulariCiz();
+  denemeCiz();
+}
+
+function dersKonulariCiz() {
+  const sel = document.getElementById("dersSec");
+  if (!sel.options.length) {
+    Object.keys(MUFREDAT).forEach(d => {
+      sel.add(new Option(d, d));
+      document.getElementById("kronDers").add(new Option(d, d));
+    });
+  }
+  const d = sel.value;
+  document.getElementById("seciliDersBaslik").innerText = "📖 " + d;
+  document.getElementById("konuListesi").innerHTML = MUFREDAT[d].map(k => {
+    const key = d + " / " + k;
+    const v = state.konular[key] || { tekrar: 0, tts: false, sonraki: null };
+    const safe = key.replace(/'/g, "\\'");
+    return `<div class="item">
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700">${k}</div>
+        <div class="small">Tekrar: <b>${v.tekrar}x</b> ${v.sonraki ? '• Sonraki: '+fmtTr(v.sonraki) : ''}</div>
+      </div>
+      <div class="row">
+        <button class="btn btn-sm ${v.tts?'btn-ok':'btn-mut'}" onclick="konuTtsToggle('${safe}')">TTS</button>
+        <button class="btn btn-pri btn-sm" onclick="konuCalistim('${safe}')">Çalıştım</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// KRONOMETRE
+let kronTimer = null, kronSn = 3000, kronGecen = 0, kronSerbest = false;
+function kronModAyarla() {
+  kronDurdur();
+  const dk = parseInt(document.getElementById("kronMod").value, 10);
+  kronSerbest = (dk === 0);
+  kronSn = dk * 60;
+  kronGecen = 0;
+  kronYaz();
+}
+function kronYaz() {
+  const s = kronSerbest ? kronGecen : kronSn;
+  const mm = String(Math.floor(s / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  document.getElementById("kronEkran").innerText = `${mm}:${ss}`;
+}
+function kronBaslat() {
+  if (kronTimer) return;
+  kronTimer = setInterval(() => {
+    kronGecen++;
+    if (!kronSerbest) {
+      kronSn = Math.max(0, kronSn - 1);
+      if (kronSn === 0) { kronDurdur(); alert("Süre doldu Şef! Kaydet butonuna basabilirsin."); }
+    }
+    kronYaz();
+  }, 1000);
+}
+function kronDurdur() { if (kronTimer) { clearInterval(kronTimer); kronTimer = null; } }
+function kronKaydet() {
+  kronDurdur();
+  const dk = Math.max(1, Math.round(kronGecen / 60));
+  if (kronGecen < 10) return alert("Önce kronometreyi biraz çalıştır Şef.");
+  const t = todayStr();
+  state.loglar[t] = state.loglar[t] || { dk: 0, soru: 0 };
+  state.loglar[t].dk += dk;
+  kronGecen = 0;
+  kronModAyarla();
+  save(); renderAll();
+  alert(`+${dk} dakika bugünkü çalışmana eklendi!`);
+}
+function soruEkle() {
+  const inp = document.getElementById("soruSayiInp");
+  const n = parseInt(inp.value, 10);
+  if (!n || n <= 0) return;
+  const t = todayStr();
+  state.loglar[t] = state.loglar[t] || { dk: 0, soru: 0 };
+  state.loglar[t].soru += n;
+  inp.value = "";
+  save(); renderAll();
+}
+
+// DENEMELER
+function denemeEkle() {
+  const ad = document.getElementById("denAd").value.trim() || ("Deneme " + (state.denemeler.length + 1));
+  const tarih = document.getElementById("denTarih").value || todayStr();
+  const temel = parseFloat(document.getElementById("denTemel").value) || 0;
+  const klinik = parseFloat(document.getElementById("denKlinik").value) || 0;
+  if (!temel && !klinik) return alert("Temel veya Klinik netini gir Şef.");
+  state.denemeler.push({ id: Date.now(), ad, tarih, temel, klinik, top: +(temel + klinik).toFixed(2) });
+  document.getElementById("denAd").value = "";
+  document.getElementById("denTemel").value = "";
+  document.getElementById("denKlinik").value = "";
+  save(); renderAll();
+}
+function denemeSil(id) {
+  state.denemeler = state.denemeler.filter(d => d.id !== id);
+  save(); renderAll();
+}
+function denemeCiz() {
+  const g = document.getElementById("denemeGrafik");
+  const l = document.getElementById("denemeListe");
+  if (!state.denemeler.length) {
+    g.innerHTML = `<p class="small">İlk denemeni ekleyince gelişim grafiğin burada belirecek.</p>`;
+    l.innerHTML = ""; return;
+  }
+  const sonlar = state.denemeler.slice(-7);
+  g.innerHTML = sonlar.map(d => {
+    const h = Math.max(14, Math.min(95, Math.round((d.top / 240) * 95)));
+    return `<div class="cbar"><div class="small" style="color:var(--gold);font-weight:700">${d.top}</div><div class="col" style="height:${h}px"></div><div class="small">${d.ad.slice(0,8)}</div></div>`;
+  }).join("");
+  l.innerHTML = state.denemeler.slice().reverse().map(d => `<div class="item"><div><div style="font-size:13px;font-weight:700">${d.ad} • <span style="color:var(--gold)">${d.top} Net</span></div><div class="small">${fmtTr(d.tarih)} | Temel: ${d.temel} • Klinik: ${d.klinik}</div></div><button class="btn btn-red btn-sm" onclick="denemeSil(${d.id})">✕</button></div>`).join("");
+}
+
+// GROQ AI KOC
+async function kocSor(hazir) {
+  const key = localStorage.getItem("koc_groq_key") || "";
+  if (!key) return alert("Önce alttan Groq API anahtarını kaydet Şef!");
+  const soru = hazir || document.getElementById("kocInp").value.trim();
+  if (!soru) return;
+  const out = document.getElementById("kocCikti");
+  out.style.display = "block";
+  out.innerHTML = "🧠 Koç mevcut staj ve 2028 TUS verilerini analiz ediyor...";
+
+  const sd = getStajDurumu();
+  const bugun = todayStr();
+  const tusKalan = diffDays(bugun, state.tusHedef);
+  const log = state.loglar[bugun] || { dk: 0, soru: 0 };
+  const tek = bugunTekrarlari().map(x => x.key).slice(0, 8).join(", ") || "Yok";
+  const ozet = `Bugün: ${bugun} | Hedef: ${state.tusEtiket} (${tusKalan} gün kaldı) | 4. Grup Staj Durumu: ${sd.mod} (${sd.staj ? sd.staj.ad + ', bitişe ' + sd.kalan + ' gün' : 'Staj yok'}) | Kapasite: ${state.kapasite} | Bugün: ${log.dk} dk, ${log.soru} soru | Günü gelen tekrarlar: ${tek}`;
+
+  const sistem = "Sen deneyimli, motive edici ve gerçekçi bir TUS 2028 koçusun. Öğrenci Dönem 5 (4. Grup) tıp öğrencisi; kuralı şu: 3 haftalık stajlara son 5 gün, 2 haftalık stajlara son 3 gün, 1 haftalık stajlara son 1 gün çalışır, kalan tüm günlerde TUS 2028'e odaklanır. Kusursuz Türkiye Türkçesi kullan. Yanıtı net, uygulanabilir ve temiz HTML (<h3>, <ul>, <li>, <strong>) formatında ver.";
+
+  const modeller = ["llama-3.3-70b-versatile", "qwen/qwen3-32b", "openai/gpt-oss-120b"];
+  let yanit = "", hata = "";
+  for (const mdl of modeller) {
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: mdl, temperature: 0.3, max_tokens: 1400, messages: [{role:"system", content:sistem}, {role:"user", content:ozet + "\n\nSORU: " + soru}] })
+      });
+      const d = await r.json();
+      if (r.ok && d.choices?.[0]?.message?.content) { yanit = d.choices[0].message.content; break; }
+      hata = d.error?.message || ("HTTP " + r.status);
+    } catch (e) { hata = e.message; }
+  }
+  out.innerHTML = yanit || `<span style="color:#f87171">Hata: ${hata}</span>`;
+}
+
+// ANAHTAR & GITHUB BULUT SYNC
+function anahtarKaydet() {
+  const gk = document.getElementById("groqKeyInp").value.trim();
+  const gt = document.getElementById("ghTokInp").value.trim();
+  if (gk) localStorage.setItem("koc_groq_key", gk);
+  if (gt) localStorage.setItem("koc_gh_tok", gt);
+  document.getElementById("syncDurum").innerText = "✅ Anahtarlar bu cihaza kaydedildi.";
+}
+
+async function bulutYedekle() {
+  const tok = localStorage.getItem("koc_gh_tok") || "";
+  if (!tok) return alert("Önce GitHub Token'ını kaydet Şef.");
+  const st = document.getElementById("syncDurum");
+  st.innerText = "☁️ Yedekleniyor...";
+  try {
+    const url = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/tus_kocu_yedek.json`;
+    const h = { "Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
+    let sha = null;
+    const g = await fetch(url + "?ref=main", { headers: h });
+    if (g.ok) sha = (await g.json()).sha;
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(state, null, 2))));
+    const body = { message: "TUS Kocu bulut yedegi", content: b64, branch: "main" };
+    if (sha) body.sha = sha;
+    const p = await fetch(url, { method: "PUT", headers: h, body: JSON.stringify(body) });
+    if (!p.ok) throw new Error("HTTP " + p.status);
+    st.innerText = "✅ Buluta yedeklendi (" + new Date().toLocaleTimeString("tr-TR") + ")";
+  } catch (e) { st.innerText = "❌ Hata: " + e.message; }
+}
+
+async function bulutCek() {
+  const tok = localStorage.getItem("koc_gh_tok") || "";
+  if (!tok) return alert("Önce GitHub Token'ını kaydet Şef.");
+  const st = document.getElementById("syncDurum");
+  st.innerText = "📥 Çekiliyor...";
+  try {
+    const url = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/tus_kocu_yedek.json?ref=main`;
+    const g = await fetch(url, { headers: { "Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json" } });
+    if (!g.ok) throw new Error("Yedek bulunamadı (HTTP " + g.status + ")");
+    const j = await g.json();
+    const raw = decodeURIComponent(escape(atob(j.content.replace(/\n/g, ""))));
+    state = JSON.parse(raw);
+    save(); renderAll();
+    st.innerText = "✅ Buluttan geri yüklendi!";
+  } catch (e) { st.innerText = "❌ Hata: " + e.message; }
+}
+
+// Baslat
+document.getElementById("groqKeyInp").value = localStorage.getItem("koc_groq_key") || "";
+document.getElementById("ghTokInp").value = localStorage.getItem("koc_gh_tok") || "";
+document.getElementById("denTarih").value = todayStr();
+renderAll();
+</script>
+</body>
+</html>
